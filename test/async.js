@@ -126,6 +126,31 @@ test('partially exists: file', async () => {
 	exists(foo, false);
 });
 
+test('absolute path outside cwd', async () => {
+	let base = resolve('outside-base');
+	let cwd = join(base, 'foo');
+	let str = join(base, 'foobar', 'x');
+
+	let out = await mkdir(str, { cwd });
+	assert.is(out, str, '~> returns the absolute file path');
+	exists(str, true, '~> created the sibling directory');
+	exists(join(cwd, 'bar', 'x'), false, '~> did not create a mirrored path inside cwd');
+
+	await premove(base);
+});
+
+test('relative path escaping cwd', async () => {
+	let base = resolve('escape-base');
+	let cwd = join(base, 'foo');
+	let str = join(base, 'outside', 'y');
+
+	let out = await mkdir('../outside/y', { cwd });
+	assert.is(out, str, '~> returns the absolute file path');
+	exists(str, true, '~> created the directory outside cwd');
+
+	await premove(base);
+});
+
 test('path with null bytes', async () => {
 	let dir = resolve('hello');
 	let str = resolve('hello/bar\u0000baz');

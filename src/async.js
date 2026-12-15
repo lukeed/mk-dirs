@@ -18,7 +18,9 @@ export async function mkdir(str, opts={}) {
 
 	let cwd = resolve(opts.cwd || '.');
 	let seg, stats, mode = opts.mode || 0o777 & (~process.umask());
-	let arr = resolve(cwd, normalize(str)).replace(cwd, '').split(/[\\\/]+/);
+	let target = resolve(cwd, normalize(str));
+	cwd = parse(target).root;
+	let arr = target.substring(cwd.length).split(/[\\\/]+/).filter(Boolean);
 
 	for (seg of arr) {
 		cwd = join(cwd, seg);
